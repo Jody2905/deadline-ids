@@ -1,0 +1,7 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 190 Stepping 0, GenuineIntel",
+  "python": "3.14.7",
+  "cpu_count": 8,
+  "threads": 1
+}
