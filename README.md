@@ -123,8 +123,8 @@ Measured on: Windows-11-10.0.26300-SP0, 8 CPUs, 1 thread(s) per detector call.
 
 ### What to look for
 
-- **The batching gap.** In the fake-data smoke test, batching made the autoencoder about 250x faster per flow and the forests 400 to 800x faster, because a scikit-learn call has milliseconds of fixed overhead. "One flow at a time" is always overloaded at these loads: its own capacity is a tiny fraction of the batched capacity that the load axis is measured against.
-- **Where each curve breaks.** Fixed batches break early, because a fixed batch size can't adapt to the load. Deadline-aware batching should hold close to 100% load and then shed flows gracefully rather than collapse. The fallback should keep misses near zero well beyond capacity, trading some accuracy for timeliness, as long as the fallback itself isn't overloaded.
+- **The batching gap.** Batching made the autoencoder 100x faster per flow and the forests 800 to 1,000x faster, because a scikit-learn call has milliseconds of fixed overhead. "One flow at a time" is always overloaded at these loads: its own capacity is a tiny fraction of the batched capacity that the load axis is measured against.
+- **Where each curve breaks.** Fixed batches break early, because a fixed batch size can't adapt to the load (the autoencoder went from 0% missed deadlines at 75% load to 64% at 90%). Deadline-aware batching holds close to 100% load and then sheds flows gradually rather than collapsing. With the tree fallback, both forests missed no deadlines even at twice capacity, trading some accuracy for timeliness; the autoencoder still missed 37% there.
 - **Recovery time.** After the flood ends, plain deadline-aware batching keeps missing for a while as it clears its backlog; the fallback recovers immediately.
 - **A fallback is only as good as its detection.** On the real data the unsupervised zmax fallback caught 0% of attacks: it met deadlines but was blind, so under overload it did *worse* than simply shedding flows. Compare it with the tree fallback, and check per-family recall in `results/verdicts_summary.json`.
 
